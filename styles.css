@@ -165,7 +165,8 @@ b{ font-weight: 700; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.btn-logout{
+.btn-logout,
+.btn-notify{
   font-size: 11px;
   padding: 6px 11px;
 }

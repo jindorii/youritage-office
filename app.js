@@ -1014,9 +1014,10 @@
         if (seeded) toast('Firebase에 처음 연결되어 초기 사무실 데이터를 올렸어요 🌸');
       }).catch(function (err) { syncFail(err); });
 
-      unsubs.push(window.StudioSync.subscribeMessages(function (err, rows) {
+      unsubs.push(window.StudioSync.subscribeMessages(function (err, rows, meta) {
         if (!signedIn()) return;
         if (err) { syncFail(err); return; }
+        if (window.StudioNotify) window.StudioNotify.onMessages(rows, meta);
         var merged = rows.map(function (m) {
           return {
             id: m.id,
@@ -1053,9 +1054,10 @@
         renderComposer();
       }));
 
-      unsubs.push(window.StudioSync.subscribeTasks(function (err, rows) {
+      unsubs.push(window.StudioSync.subscribeTasks(function (err, rows, meta) {
         if (!signedIn()) return;
         if (err) { syncFail(err); return; }
+        if (window.StudioNotify) window.StudioNotify.onTasks(rows, meta);
         state.tasks = normalize({ agents: [], messages: [], tasks: rows }).tasks;
         renderCeo();
         renderBoards();
@@ -1156,6 +1158,7 @@
   function closeStudio() {
     unsubs.forEach(function (fn) { try { fn(); } catch (e) { /* 무시 */ } });
     unsubs = [];
+    if (window.StudioNotify) window.StudioNotify.reset();
     document.querySelectorAll('.modal:not([hidden])').forEach(function (m) { closeModal(m); });
 
     state.mode = 'local';
@@ -1590,6 +1593,13 @@
     el.btnLogout = document.getElementById('btnLogout');
 
     bind();
+    if (window.StudioNotify) {
+      window.StudioNotify.init({
+        button: document.getElementById('btnNotify'),
+        openTab: setTab,
+        toast: toast
+      });
+    }
     setUserBox(null);
     bootGate();
 

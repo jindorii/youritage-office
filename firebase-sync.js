@@ -115,12 +115,15 @@
       unsub = ref.onSnapshot(
         function (snap) {
           var rows = [];
+          // 알림용 정보: 서버 응답 전 캐시인지, 이 창에서 방금 쓴 문서인지
+          var meta = { fromCache: snap.metadata.fromCache, localIds: {} };
           snap.forEach(function (doc) {
             var data = doc.data() || {};
+            if (doc.metadata.hasPendingWrites) meta.localIds[doc.id] = true;
             if (opts.filter && !opts.filter(data)) return;
             rows.push(plain(doc.id, data));
           });
-          cb(null, rows);
+          cb(null, rows, meta);
         },
         function (err) { cb(err); }
       );
@@ -209,12 +212,12 @@
     /* ── messages ─────────────────────────────────── */
     /* 최신 MESSAGE_LIMIT(300)개만 받아 오고, 화면에는 오래된 글 → 최신 글 순으로 전달한다 */
     subscribeMessages: function (cb) {
-      return subscribe('messages', function (err, rows) {
+      return subscribe('messages', function (err, rows, meta) {
         if (err) return cb(err);
         var filtered = rows.filter(function (m) {
           return (m.channel || CHANNEL) === CHANNEL;
         });
-        cb(null, sortedByCreated(filtered));
+        cb(null, sortedByCreated(filtered), meta);
       }, { orderBy: 'createdAt', desc: true, limit: MESSAGE_LIMIT });
     },
 
@@ -259,9 +262,9 @@
 
     /* ── tasks (내 차례 + 보드 카드) ───────────────── */
     subscribeTasks: function (cb) {
-      return subscribe('tasks', function (err, rows) {
+      return subscribe('tasks', function (err, rows, meta) {
         if (err) return cb(err);
-        cb(null, rows);
+        cb(null, rows, meta);
       });
     },
 
