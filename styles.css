@@ -166,6 +166,7 @@ b{ font-weight: 700; }
   white-space: nowrap;
 }
 .btn-logout,
+.btn-reload,
 .btn-notify{
   font-size: 11px;
   padding: 6px 11px;
@@ -968,6 +969,9 @@ b{ font-weight: 700; }
 @media (max-width: 720px){
   .app{ padding: 18px 13px 40px; gap: 11px; }
   .card{ padding: 16px 15px; border-radius: 21px; }
+  .hero-head{ flex-wrap: wrap; }
+  .hero-titles{ flex: 1; }
+  .hero-status{ width: 100%; margin-left: 0; justify-content: flex-start; }
   .hero-badge{ width: 46px; height: 46px; font-size: 21px; border-radius: 16px; }
   .hero-desc{ font-size: 13px; }
   .metrics{ grid-template-columns: repeat(2, 1fr); }

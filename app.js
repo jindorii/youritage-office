@@ -1277,6 +1277,18 @@
       });
     }
 
+    /* 새로고침 · 홈 화면에서 열면 브라우저 버튼이 없어서 페이지 안에 둔다 */
+    var btnReload = document.getElementById('btnReload');
+    if (btnReload) {
+      btnReload.addEventListener('click', function () {
+        btnReload.disabled = true;
+        btnReload.textContent = '불러오는 중…';
+        var reload = function () { location.reload(); };
+        // 저장돼 있던 옛 페이지 대신 서버의 최신 페이지를 받아 둔 뒤 다시 연다
+        fetch(location.href, { cache: 'reload' }).then(reload, reload);
+      });
+    }
+
     /* 로그아웃 */
     if (el.btnLogout) {
       el.btnLogout.addEventListener('click', function () {
