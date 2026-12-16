@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>유리티지 스튜디오 · 1인 AI 오피스</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4EEFF">
+<meta name="description" content="1인 크리에이터를 위한 AI 오피스 — 도리(피클)·뮤즈·클로드가 함께 일하는 유리티지 스튜디오.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="유리티지 스튜디오">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23EFE7FF'/%3E%3Ctext x='50' y='70' font-size='54' text-anchor='middle'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css?v=20261217c">
+</head>
+<body>
+<div class="glow glow-1" aria-hidden="true"></div>
+<div class="glow glow-2" aria-hidden="true"></div>
+<div class="glow glow-3" aria-hidden="true"></div>
+
+<!-- ── 로그인 화면 (로그인 전에만 보입니다) ─────────── -->
+<section class="auth-wrap" id="authGate" aria-labelledby="authTitle">
+  <div class="card auth-card">
+    <span class="auth-emoji" aria-hidden="true">🌸</span>
+    <p class="eyebrow">YOURITAGE STUDIO</p>
+    <h1 id="authTitle">유리티지 스튜디오</h1>
+    <p class="auth-desc" id="authDesc">로그인 상태를 확인하고 있어요…</p>
+
+    <form class="auth-form" id="authForm" novalidate>
+      <label for="authEmail">이메일</label>
+      <input id="authEmail" type="email" inputmode="email" autocomplete="username"
+        autocapitalize="none" spellcheck="false" placeholder="you@example.com" required>
+
+      <label for="authPassword">비밀번호</label>
+      <input id="authPassword" type="password" autocomplete="current-password" placeholder="비밀번호" required>
+
+      <p class="auth-error" id="authError" role="alert" hidden></p>
+
+      <button type="submit" class="btn btn-accent" id="authSubmit" disabled>확인 중…</button>
+    </form>
+
+    <p class="auth-foot">대표님 계정으로만 들어올 수 있어요 · 비밀번호는 브라우저에 저장하지 않아요</p>
+  </div>
+</section>
+
+<div class="app" hidden>
+
+  <!-- ── 헤더 ───────────────────────────────────────── -->
+  <header class="card hero">
+    <div class="hero-head">
+      <span class="hero-badge" aria-hidden="true">🌸</span>
+      <div class="hero-titles">
+        <p class="eyebrow">YOURITAGE STUDIO</p>
+        <h1>유리티지 스튜디오</h1>
+      </div>
+      <div class="hero-status">
+        <span class="mode-badge" id="modeBadge" title="데이터 저장 방식">Firebase 연결 중…</span>
+        <span class="user-box" id="userBox" hidden>
+          <span class="user-mail" id="userEmail" title="로그인한 이메일"></span>
+          <button type="button" class="btn btn-ghost btn-logout" id="btnLogout">로그아웃</button>
+        </span>
+      </div>
+    </div>
+    <p class="hero-desc">1인 AI 오피스 · 도리(피클)·뮤즈·클로드가 함께 일하고 있어요</p>
+    <div class="hero-chips">
+      <span class="chip chip-live"><span class="dot" aria-hidden="true"></span>근무 중 · 대표 + AI 비서 <b id="headcount">3</b>명</span>
+      <span class="chip chip-soft" id="todayChip">오늘 · 12월 16일</span>
+    </div>
+  </header>
+
+  <!-- ── AI 비서 현황 ───────────────────────────────── -->
+  <section class="card agents-card" aria-labelledby="agentsTitle">
+    <div class="sec-head">
+      <h2 id="agentsTitle">AI 비서 <b id="agentCount">3</b>명이 사무실에 있어요</h2>
+      <div class="head-actions">
+        <button type="button" class="btn btn-ghost" id="btnLink">🔗 AI 연동</button>
+        <button type="button" class="btn btn-accent" id="btnInvite">+ 새 AI 초대</button>
+      </div>
+    </div>
+
+    <div class="metrics" id="metrics"><!-- 요약 지표 --></div>
+    <div class="agent-chips" id="agentChips"><!-- AI 상태 칩 --></div>
+    <p class="hint">상태 칩을 누르면 <b>일하는 중 → 완료 → 대기 중 → 자리 비움</b> 순서로 바뀌어요.</p>
+  </section>
+
+  <!-- ── 탭 ────────────────────────────────────────── -->
+  <nav class="tabs" id="tabs" role="tablist" aria-label="사무실 보기">
+    <button type="button" class="tab" role="tab" data-tab="floor" aria-selected="false">전체 평면도</button>
+    <button type="button" class="tab" role="tab" data-tab="chat" aria-selected="true">사내 채팅방</button>
+    <button type="button" class="tab" role="tab" data-tab="ceo" aria-selected="false">대표실</button>
+    <button type="button" class="tab" role="tab" data-tab="content" aria-selected="false">콘텐츠팀</button>
+    <button type="button" class="tab" role="tab" data-tab="collab" aria-selected="false">공구·협업</button>
+    <button type="button" class="tab" role="tab" data-tab="life" aria-selected="false">생활·운영</button>
+  </nav>
+
+  <main class="panes">
+
+    <!-- 전체 평면도 -->
+    <section class="pane" data-pane="floor" role="tabpanel" aria-label="전체 평면도" hidden>
+      <div class="card">
+        <div class="sec-head">
+          <h2>사무실 평면도</h2>
+          <span class="muted small">자리 카드를 누르면 상태가 바뀌어요</span>
+        </div>
+        <div class="floor" id="floor"><!-- JS --></div>
+        <div class="hall">
+          <p class="hall-title">🫧 복도 · 최근 협업 메모</p>
+          <div class="hall-list" id="hallList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 사내 채팅방 -->
+    <section class="pane" data-pane="chat" role="tabpanel" aria-label="사내 채팅방">
+      <div class="card chat-card">
+        <div class="chat-head">
+          <span class="hash" aria-hidden="true">#</span>
+          <div class="chat-titles">
+            <h2>유리티지-스튜디오</h2>
+            <p class="muted small" id="chatSub">부서원 3명 · 도리(피클) · 뮤즈 · 클로드</p>
+          </div>
+          <span class="chip chip-sync" id="chatSync">로컬 데모 모드</span>
+        </div>
+
+        <div class="chat-log" id="chatLog" aria-live="polite"><!-- JS --></div>
+
+        <div class="composer">
+          <div class="composer-row" id="authorChips" role="group" aria-label="작성자 선택"></div>
+          <div class="composer-row quick" id="quickChips" role="group" aria-label="빠른 문구"></div>
+          <div class="composer-send">
+            <textarea id="msgInput" rows="1" maxlength="1000"
+              placeholder="선택한 직원/대표님 이름으로 협업 메모를 남기세요"></textarea>
+            <button type="button" class="btn btn-send" id="sendBtn">올리기</button>
+          </div>
+          <p class="hint">Enter 로 올리기 · Shift+Enter 로 줄바꿈</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 대표실 -->
+    <section class="pane" data-pane="ceo" role="tabpanel" aria-label="대표실" hidden>
+      <div class="card">
+        <div class="sec-head">
+          <h2>대표실 · 내 차례</h2>
+          <span class="chip chip-soft" id="ceoProgress">0 / 0</span>
+        </div>
+        <p class="muted small">대표 확인·결정이 필요한 일만 모았어요. 체크하면 사무실 전체에 바로 공유돼요.</p>
+        <div class="progress"><span id="ceoBar" style="width:0%"></span></div>
+        <ul class="todo-list" id="ceoTodos"><!-- JS --></ul>
+        <form class="inline-form" id="ceoForm">
+          <input id="ceoInput" type="text" maxlength="140" placeholder="새로 챙길 일 (예: 주간 회의 자료 확인)" required>
+          <select id="ceoDept" aria-label="업무 구분">
+            <option value="대표실">대표실</option>
+            <option value="콘텐츠팀">콘텐츠팀</option>
+            <option value="공구·협업">공구·협업</option>
+            <option value="생활·운영">생활·운영</option>
+          </select>
+          <button type="submit" class="btn btn-accent">추가</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 콘텐츠팀 -->
+    <section class="pane" data-pane="content" role="tabpanel" aria-label="콘텐츠팀" hidden>
+      <div class="card">
+        <div class="sec-head">
+          <h2>콘텐츠팀</h2>
+          <span class="muted small">인스타 @youritage · 스레드</span>
+        </div>
+        <div class="board" data-board="content"></div>
+        <form class="inline-form board-form" data-board="content">
+          <input type="text" maxlength="140" placeholder="새 콘텐츠 카드 (예: 겨울 면역 루틴 카드뉴스)" required>
+          <select aria-label="담당">
+            <option>뮤즈</option>
+            <option>대표(나)</option>
+            <option>도리(피클)</option>
+            <option>클로드</option>
+          </select>
+          <button type="submit" class="btn btn-accent">추가</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 공구·협업 -->
+    <section class="pane" data-pane="collab" role="tabpanel" aria-label="공구·협업" hidden>
+      <div class="card">
+        <div class="sec-head">
+          <h2>공구·협업</h2>
+          <span class="muted small">공동구매 · 협업 문의 · 정산</span>
+        </div>
+        <div class="board" data-board="collab"></div>
+        <form class="inline-form board-form" data-board="collab">
+          <input type="text" maxlength="140" placeholder="새 협업·공구 카드 (예: 협업 조건 역제안 정리)" required>
+          <select aria-label="담당">
+            <option>대표(나)</option>
+            <option>도리(피클)</option>
+            <option>뮤즈</option>
+            <option>클로드</option>
+          </select>
+          <button type="submit" class="btn btn-accent">추가</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 생활·운영 -->
+    <section class="pane" data-pane="life" role="tabpanel" aria-label="생활·운영" hidden>
+      <div class="card">
+        <div class="sec-head">
+          <h2>생활·운영</h2>
+          <span class="muted small">생활 업무 · 비품 준비 · 정기 점검</span>
+        </div>
+        <div class="board" data-board="life"></div>
+        <form class="inline-form board-form" data-board="life">
+          <input type="text" maxlength="140" placeholder="새 생활 업무 카드 (예: 다음 달 비품 목록 정리)" required>
+          <select aria-label="담당">
+            <option>대표(나)</option>
+            <option>도리(피클)</option>
+            <option>뮤즈</option>
+            <option>클로드</option>
+          </select>
+          <button type="submit" class="btn btn-accent">추가</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>유리티지 스튜디오 · 1인 AI 오피스</span>
+    <span class="foot-right"><span id="saveState">저장됨</span> · <a href="#" id="resetLink">초기 데이터로 되돌리기</a></span>
+  </footer>
+</div>
+
+<!-- ── AI 연동 모달 ───────────────────────────────────── -->
+<div class="modal" id="linkModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="linkTitle">
+    <div class="modal-head">
+      <h2 id="linkTitle">🔗 AI 연동</h2>
+      <button type="button" class="modal-x" data-close aria-label="닫기">✕</button>
+    </div>
+
+    <div class="link-status" id="linkStatus"></div>
+
+    <div class="mini-tabs" role="tablist">
+      <button type="button" class="mini-tab" data-linktab="prompt" aria-selected="true">연동 프롬프트</button>
+      <button type="button" class="mini-tab" data-linktab="setup" aria-selected="false">설정 방법</button>
+      <button type="button" class="mini-tab" data-linktab="rules" aria-selected="false">보안 규칙</button>
+    </div>
+
+    <div data-linkpane="prompt">
+      <p class="muted small">뮤즈·클로드에게 그대로 붙여넣으면 이 사무실 채팅방에 글을 남길 수 있어요.</p>
+      <textarea id="promptBox" readonly rows="18" spellcheck="false"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-accent" id="copyPrompt">프롬프트 복사</button>
+        <button type="button" class="btn btn-ghost" id="copyCurl">cURL만 복사</button>
+      </div>
+    </div>
+
+    <div data-linkpane="setup" hidden>
+      <ol class="steps">
+        <li><b>Firebase 콘솔</b>에서 새 프로젝트를 만들고 <b>Firestore Database</b>를 생성합니다. (위치: asia-northeast3 서울 권장)</li>
+        <li><b>Authentication</b> → Sign-in method 에서 <b>이메일/비밀번호</b>를 켜고, 로그인할 계정을 하나 추가합니다. (이 앱은 로그인한 사람만 들어올 수 있어요)</li>
+        <li>프로젝트 설정 → <b>내 앱</b>에서 웹 앱(`&lt;/&gt;`)을 추가하면 <b>firebaseConfig</b> 값이 나옵니다.</li>
+        <li>아래 코드를 이 저장소의 <code>firebase-config.js</code> 에 그대로 붙여넣고 저장(push)합니다.</li>
+        <li>페이지를 새로고침하면 상단 배지가 <b>Firebase 연결됨 · 실시간 공유</b>로 바뀝니다.</li>
+      </ol>
+      <textarea id="configSnippet" readonly rows="14" spellcheck="false"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="copyConfig">config 코드 복사</button>
+      </div>
+      <p class="muted small">아직 설정값이 없으면 지금처럼 <b>로컬 데모 모드</b>(브라우저 저장)로 동작합니다. 데이터는 이 브라우저에만 남아요.</p>
+    </div>
+
+    <div data-linkpane="rules" hidden>
+      <p class="muted small">연동 초기에 자주 막히는 곳이 <b>Firestore 보안 규칙</b>이에요. 아래 규칙은 <b>로그인한 사용자만</b> 읽고 쓸 수 있도록 막아 둔 예시입니다. Firebase 콘솔 → Firestore Database → 규칙 에 붙여 넣고 <b>게시</b>해 주세요.</p>
+      <textarea id="rulesBox" readonly rows="10" spellcheck="false"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="copyRules">규칙 복사</button>
+      </div>
+      <p class="muted small">꼭 지켜 주세요: 공개 저장소에는 Firebase apiKey가 그대로 보입니다. 그래서 규칙에서 반드시 <b>인증된 사용자만 허용</b>하도록 두고, Firebase 콘솔 → Authentication 에서 <b>이메일/비밀번호 로그인</b>을 켜 두어야 합니다. 규칙을 열어 두면 누구나 데이터를 읽고 쓸 수 있으니, 인증 없이 열어 두지 마세요.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── 새 AI 초대 모달 ───────────────────────────────── -->
+<div class="modal" id="inviteModal" hidden>
+  <div class="modal-card narrow" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
+    <div class="modal-head">
+      <h2 id="inviteTitle">+ 새 AI 초대</h2>
+      <button type="button" class="modal-x" data-close aria-label="닫기">✕</button>
+    </div>
+    <p class="muted small">이름과 역할만 정하면 바로 사무실 자리가 생겨요.</p>
+    <form id="inviteForm" class="stack-form">
+      <label>이름 <input type="text" id="invName" maxlength="20" placeholder="예: 하루" required></label>
+      <label>영문 별칭 (선택) <input type="text" id="invAlias" maxlength="20" placeholder="예: Haru"></label>
+      <label>역할 · 부서
+        <select id="invDept">
+          <option>운영</option>
+          <option>콘텐츠</option>
+          <option>제작</option>
+          <option>마케팅</option>
+          <option>생활·운영</option>
+        </select>
+      </label>
+      <label>아바타 글자 (선택) <input type="text" id="invEmoji" maxlength="2" placeholder="예: 하"></label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>취소</button>
+        <button type="submit" class="btn btn-accent">사무실에 초대</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p style="padding:24px;text-align:center">이 페이지는 JavaScript가 필요합니다.</p></noscript>
+
+<script src="firebase-config.js?v=20261217c"></script>
+<script src="firebase-sync.js?v=20261217c"></script>
+<script src="firebase-auth.js?v=20261217c"></script>
+<script src="app.js?v=20261217c"></script>
+</body>
+</html>
