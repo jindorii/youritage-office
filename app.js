@@ -454,13 +454,14 @@
     if (!state.messages.length) {
       var empty = document.createElement('p');
       empty.className = 'chat-empty';
-      empty.textContent = '첫 협업 메모를 남겨 보세요. 아래에서 작성자를 고르고 올리면 돼요.';
+      empty.textContent = '첫 협업 메모를 남겨 보세요. 위에서 작성자를 고르고 올리면 돼요.';
       log.appendChild(empty);
       return;
     }
 
     var lastDay = '';
-    state.messages.forEach(function (m) {
+    // 최신 글이 맨 위에 오도록 거꾸로 그린다 (state.messages 는 오래된 글 → 최신 글 순)
+    state.messages.slice().reverse().forEach(function (m) {
       var key = dayKey(m.createdAt);
       if (key !== lastDay) {
         lastDay = key;
@@ -514,7 +515,7 @@
       log.appendChild(row);
     });
 
-    log.scrollTop = log.scrollHeight;
+    log.scrollTop = 0;
   }
 
   /* ── 렌더: 작성자 칩 ──────────────────────────── */
@@ -755,7 +756,7 @@
     }
     state.activeTab = name;
     if (name === 'chat') {
-      el.chatLog.scrollTop = el.chatLog.scrollHeight;
+      el.chatLog.scrollTop = 0;
     }
     if (name === 'floor') renderFloor();
     if (name === 'ceo') renderCeo();

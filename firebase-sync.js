@@ -6,7 +6,7 @@
    설정이 없으면 아무 것도 하지 않고, app.js 는 로컬 저장 모드로 동작합니다.
 
    컬렉션
-   - messages : 사내 채팅방 메시지 (최신 300개, 오래된 글 → 최신 글 순으로 표시)
+   - messages : 사내 채팅방 메시지 (최신 300개, 화면에는 최신 글이 맨 위)
        { channel, author, authorId, dept, text, createdAt(ms) }
    - agents   : AI 비서 상태
        { name, alias, role, dept, status, currentTask, emoji, color, updatedAt(ms) }
@@ -210,7 +210,7 @@
     },
 
     /* ── messages ─────────────────────────────────── */
-    /* 최신 MESSAGE_LIMIT(300)개만 받아 오고, 화면에는 오래된 글 → 최신 글 순으로 전달한다 */
+    /* 최신 MESSAGE_LIMIT(300)개만 받아 오고, 오래된 글 → 최신 글 순으로 전달한다 (화면 순서는 app.js 가 뒤집는다) */
     subscribeMessages: function (cb) {
       return subscribe('messages', function (err, rows, meta) {
         if (err) return cb(err);

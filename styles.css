@@ -514,8 +514,8 @@ b{ font-weight: 700; }
 .chat-empty{ text-align: center; color: var(--muted); font-size: 12.5px; padding: 22px 0; }
 
 .composer{
-  border-top: 1px dashed rgba(160,140,200,.26);
-  padding-top: 12px;
+  border-bottom: 1px dashed rgba(160,140,200,.26);
+  padding: 12px 0;
   display: flex;
   flex-direction: column;
   gap: 9px;
