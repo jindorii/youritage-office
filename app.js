@@ -1243,10 +1243,43 @@
     });
   }
 
+  /* ── 새 버전 자동 반영 ────────────────────────── */
+  /* 휴대폰은 예전 화면을 오래 들고 있는다. 화면으로 돌아올 때 서버의 버전을 확인해 다르면 다시 연다. */
+  function pageVersion(html) {
+    var m = /app\.js\?v=([\w.-]+)/.exec(html);
+    return m ? m[1] : '';
+  }
+
+  var currentVersion = pageVersion(document.documentElement.innerHTML);
+  var lastVersionCheck = 0;
+
+  function isTyping() {
+    return Array.prototype.some.call(document.querySelectorAll('input, textarea:not([readonly])'), function (f) {
+      return f.offsetParent && (f === document.activeElement || !!f.value);   // 화면에 보이는 입력칸만
+    });
+  }
+
+  function checkNewVersion() {
+    if (document.visibilityState !== 'visible' || Date.now() - lastVersionCheck < 60000) return;
+    lastVersionCheck = Date.now();
+    fetch(location.pathname, { cache: 'reload' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+      var latest = pageVersion(html);
+      if (!latest || latest === currentVersion || isTyping()) return;
+      // 같은 버전으로 두 번 다시 열지 않는다 (반복 새로고침 방지)
+      if (sessionStorage.getItem('youritage-studio-reloaded') === latest) return;
+      sessionStorage.setItem('youritage-studio-reloaded', latest);
+      location.reload();
+    }).catch(function () { /* 오프라인이면 다음에 다시 확인한다 */ });
+  }
+
   /* ── 이벤트 연결 ──────────────────────────────── */
   function bind() {
     el.saveState.textContent = '저장됨';
     el.todayChip.textContent = dayLabel(Date.now());
+
+    document.addEventListener('visibilitychange', checkNewVersion);
+    window.addEventListener('pageshow', checkNewVersion);
+    setInterval(checkNewVersion, 10 * 60 * 1000);
 
     /* 로그인 폼 */
     if (el.authForm) {
